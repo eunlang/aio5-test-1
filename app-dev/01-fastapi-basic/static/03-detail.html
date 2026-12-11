@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>도서 조회</title></head>
+<body>
+  <h1>도서 단건 조회</h1>
+  <input id="bookId" type="number" min="1" placeholder="도서 번호">
+  <button id="findBtn">조회</button>
+  <p id="result"></p>
+
+  <script>
+    const bookId = document.getElementById("bookId");
+    const findButton = document.getElementById("findBtn");
+    const result = document.getElementById("result");
+
+    async function loadBook() {
+      const id = bookId.valueAsNumber;
+      if (!Number.isSafeInteger(id) || id < 1) {
+        result.textContent = "도서 번호를 1 이상의 정수로 입력해 주세요.";
+        return;
+      }
+
+      findButton.disabled = true;
+      result.textContent = "";
+      try {
+        const response = await fetch("/books/" + id);
+        if (response.status === 404) {
+          result.textContent = "찾을 수 없습니다.";
+          return;
+        }
+        if (!response.ok) {
+          throw new Error("조회 실패: " + response.status);
+        }
+
+        const book = await response.json();
+        result.textContent = book.title + " - " + book.author + " (" + book.year + ")";
+      } catch {
+        result.textContent = "도서를 불러오지 못했습니다. 서버 연결을 확인해 주세요.";
+      } finally {
+        findButton.disabled = false;
+      }
+    }
+
+    findButton.addEventListener("click", loadBook);
+
+    const requestedId = new URLSearchParams(window.location.search).get("id");
+    if (requestedId !== null) {
+      bookId.value = requestedId;
+      loadBook();
+    }
+  </script>
+</body>
+</html>

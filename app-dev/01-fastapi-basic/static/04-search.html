@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>도서 검색</title></head>
+<body>
+  <h1>도서 검색</h1>
+  <input id="keyword" type="text" placeholder="제목 키워드">
+  <button id="searchBtn">검색</button>
+  <p id="message" role="status"></p>
+  <ul id="result"></ul>
+
+  <script>
+    const searchButton = document.getElementById("searchBtn");
+    const message = document.getElementById("message");
+    const results = document.getElementById("result");
+
+    searchButton.addEventListener("click", async () => {
+      const keyword = document.getElementById("keyword").value;
+      searchButton.disabled = true;
+      message.textContent = "";
+      results.replaceChildren();
+
+      try {
+        const response = await fetch("/books/search?keyword=" + encodeURIComponent(keyword));
+        if (!response.ok) {
+          throw new Error("검색 실패: " + response.status);
+        }
+
+        const books = await response.json();
+        if (books.length === 0) {
+          message.textContent = "검색 결과가 없습니다";
+          return;
+        }
+
+        for (const book of books) {
+          const item = document.createElement("li");
+          item.textContent = book.title + " - " + book.author;
+          results.appendChild(item);
+        }
+      } catch {
+        message.textContent = "검색에 실패했습니다. 서버 연결을 확인해 주세요.";
+      } finally {
+        searchButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

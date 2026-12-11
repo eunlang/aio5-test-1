@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>페이지네이션</title></head>
+<body>
+  <h1>페이지네이션</h1>
+  <button id="prevBtn" disabled>이전</button>
+  <button id="nextBtn" disabled>다음</button>
+  <p id="message" role="status"></p>
+  <ul id="result"></ul>
+
+  <script>
+    const limit = 2;
+    const prevButton = document.getElementById("prevBtn");
+    const nextButton = document.getElementById("nextBtn");
+    const message = document.getElementById("message");
+    const results = document.getElementById("result");
+    let skip = 0;
+    let hasNextPage = false;
+
+    async function fetchPage(offset) {
+      const response = await fetch("/books/page?skip=" + offset + "&limit=" + limit);
+      if (!response.ok) {
+        throw new Error("목록 조회 실패: " + response.status);
+      }
+      return response.json();
+    }
+
+    async function render(pageOffset) {
+      prevButton.disabled = true;
+      nextButton.disabled = true;
+      message.textContent = "";
+
+      try {
+        const [books, nextBooks] = await Promise.all([
+          fetchPage(pageOffset),
+          fetchPage(pageOffset + limit),
+        ]);
+
+        skip = pageOffset;
+        hasNextPage = nextBooks.length > 0;
+        results.replaceChildren();
+        for (const book of books) {
+          const item = document.createElement("li");
+          item.textContent = book.id + ". " + book.title;
+          results.appendChild(item);
+        }
+      } catch {
+        message.textContent = "도서 목록을 불러오지 못했습니다. 서버 연결을 확인해 주세요.";
+      } finally {
+        prevButton.disabled = skip === 0;
+        nextButton.disabled = !hasNextPage;
+      }
+    }
+
+    prevButton.addEventListener("click", () => render(Math.max(0, skip - limit)));
+    nextButton.addEventListener("click", () => render(skip + limit));
+    render(0);
+  </script>
+</body>
+</html>

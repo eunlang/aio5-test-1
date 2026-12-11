@@ -1,0 +1,17 @@
+{
+  "terminal.integrated.profiles.windows": {
+    "PowerShell (app-dev pip)": {
+      "path": "${env:windir}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "args": [
+        "-NoExit",
+        "-Command",
+        "function global:pip { $venvRoot = $env:VIRTUAL_ENV; if (-not $venvRoot) { $venvRoot = Join-Path $env:APP_DEV_PIP_WORKSPACE '.venv' }; & (Join-Path $venvRoot 'Scripts\\python.exe') -m pip @args }"
+      ],
+      "env": {
+        "APP_DEV_PIP_WORKSPACE": "${workspaceFolder}"
+      }
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell (app-dev pip)",
+  "python.terminal.useEnvFile": true
+}

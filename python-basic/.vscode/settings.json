@@ -1,0 +1,11 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "terminal.integrated.defaultProfile.windows": "Python Basic (.venv)",
+  "python-envs.defaultEnvManager": "ms-python.python:system",
+  "terminal.integrated.profiles.windows": {
+    "Python Basic (.venv)": {
+      "path": "${env:windir}\\System32\\cmd.exe",
+      "args": ["/K", "call", "${workspaceFolder}\\.venv\\Scripts\\activate.bat"]
+    }
+  }
+}

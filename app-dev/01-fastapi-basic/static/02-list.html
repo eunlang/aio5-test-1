@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>도서 목록</title></head>
+<body>
+  <h1>도서 목록</h1>
+  <button id="loadBtn">목록 불러오기</button>
+  <ul id="result"></ul>
+
+  <script>
+    document.getElementById("loadBtn").addEventListener("click", async () => {
+      const books = await (await fetch("/books")).json();
+      const ul = document.getElementById("result");
+      ul.innerHTML = "";
+      for (const b of books) {
+        const li = document.createElement("li");
+        li.textContent = b.id + ". " + b.title + " - " + b.author + " (" + b.year + ")";
+        const detailButton = document.createElement("button");
+        detailButton.type = "button";
+        detailButton.textContent = "상세";
+        detailButton.setAttribute("aria-label", b.title + " 상세");
+        detailButton.addEventListener("click", () => {
+          window.location.href = "03-detail.html?id=" + encodeURIComponent(b.id);
+        });
+        li.append(" ", detailButton);
+        ul.appendChild(li);
+      }
+    });
+  </script>
+</body>
+</html>
